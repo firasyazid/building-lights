@@ -1,0 +1,352 @@
+<Window x:Class="BuildingLights.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Building Lights"
+        Width="1140"
+        Height="680"
+        MinWidth="960"
+        MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource SurfaceBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="14"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <Grid Background="{StaticResource SurfaceBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="224" />
+            <ColumnDefinition Width="*" MinWidth="390" />
+            <ColumnDefinition Width="312" />
+        </Grid.ColumnDefinitions>
+
+        <Border Background="{StaticResource SidebarBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,1,0">
+            <StackPanel Margin="18,28,18,24">
+                <StackPanel Orientation="Horizontal" Margin="4,0,0,35">
+                    <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentTextBrush}">
+                        <Path Data="M 3,17 H 19 M 6,17 V 8 L 11,4 L 16,8 V 17 M 10,17 V 12 H 12 V 17"
+                              Stroke="White"
+                              StrokeThickness="1.5"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="Building Lights"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="9,0,0,0" />
+                </StackPanel>
+                <TextBlock Text="Buildings" Style="{StaticResource SectionLabel}" Margin="11,0,0,6" />
+                <ListBox x:Name="BuildingList"
+                         ItemsSource="{Binding Buildings}"
+                         SelectedItem="{Binding SelectedBuilding, Mode=TwoWay}"
+                         DisplayMemberPath="Name"
+                         IsSynchronizedWithCurrentItem="False"
+                         AutomationProperties.Name="Buildings"
+                         Style="{StaticResource PlainList}"
+                         ItemContainerStyle="{StaticResource SelectionItem}" />
+                <TextBlock Text="Floors" Style="{StaticResource SectionLabel}" Margin="11,26,0,6" />
+                <ListBox x:Name="FloorList"
+                         ItemsSource="{Binding Floors}"
+                         SelectedItem="{Binding SelectedFloor, Mode=TwoWay}"
+                         DisplayMemberPath="Name"
+                         IsSynchronizedWithCurrentItem="False"
+                         AutomationProperties.Name="Floors"
+                         Style="{StaticResource PlainList}"
+                         ItemContainerStyle="{StaticResource SelectionItem}" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="28,30,28,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <TextBlock Text="{Binding RoomListTitle}" FontSize="30" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding RoomCountText}"
+                           Foreground="{StaticResource MutedTextBrush}"
+                           Margin="0,5,0,0" />
+            </StackPanel>
+
+            <Border Grid.Row="1"
+                    Height="39"
+                    Margin="0,17,0,0"
+                    Style="{StaticResource SearchField}">
+                <Grid Margin="10,0,5,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Path Data="M 7,2 A 5,5 0 1 0 7,12 A 5,5 0 1 0 7,2 M 11,11 L 15,15"
+                          Stroke="{StaticResource MutedTextBrush}"
+                          StrokeThickness="1.4"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          VerticalAlignment="Center"
+                          Margin="0,0,9,0" />
+                    <Grid Grid.Column="1">
+                        <TextBox x:Name="RoomSearch"
+                                 Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Search rooms"
+                                 PreviewKeyDown="OnRoomSearchKeyDown"
+                                 Background="Transparent"
+                                 Foreground="{StaticResource TextBrush}"
+                                 BorderThickness="0"
+                                 VerticalContentAlignment="Center"
+                                 Padding="0" />
+                        <TextBlock Text="Search rooms"
+                                   Foreground="{StaticResource MutedTextBrush}"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=RoomSearch}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <Button x:Name="ClearSearch"
+                            Grid.Column="2"
+                            Content="Clear"
+                            AutomationProperties.Name="Clear room search"
+                            Click="OnClearSearch">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource ClearSearchButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=RoomSearch}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Row="2" Margin="0,11,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource LightingScope}">
+                        <StackPanel>
+                            <TextBlock Text="Floor lights" Style="{StaticResource SectionLabel}" />
+                            <TextBlock Text="{Binding SelectedFloor.Name}"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,2,0,0" />
+                            <UniformGrid Rows="1" Margin="0,7,0,0">
+                                <Button x:Name="TurnOnFloorLightsButton"
+                                        Content="Turn on"
+                                        Click="OnTurnOnFloorLights"
+                                        AutomationProperties.Name="{Binding SelectedFloor.Name, StringFormat='Turn on all lights on {0}'}"
+                                        Style="{StaticResource LightingActionButton}"
+                                        Margin="0,0,3,0" />
+                                <Button x:Name="TurnOffFloorLightsButton"
+                                        Content="Turn off"
+                                        Click="OnTurnOffFloorLights"
+                                        AutomationProperties.Name="{Binding SelectedFloor.Name, StringFormat='Turn off all lights on {0}'}"
+                                        Style="{StaticResource LightingActionButton}"
+                                        Margin="3,0,0,0" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource LightingScope}">
+                        <StackPanel>
+                            <TextBlock Text="Building lights" Style="{StaticResource SectionLabel}" />
+                            <TextBlock Text="{Binding SelectedBuilding.Name}"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,2,0,0" />
+                            <UniformGrid Rows="1" Margin="0,7,0,0">
+                                <Button x:Name="TurnOnBuildingLightsButton"
+                                        Content="Turn on"
+                                        Click="OnTurnOnBuildingLights"
+                                        AutomationProperties.Name="{Binding SelectedBuilding.Name, StringFormat='Turn on all lights in {0}'}"
+                                        Style="{StaticResource LightingActionButton}"
+                                        Margin="0,0,3,0" />
+                                <Button x:Name="TurnOffBuildingLightsButton"
+                                        Content="Turn off"
+                                        Click="OnTurnOffBuildingLights"
+                                        AutomationProperties.Name="{Binding SelectedBuilding.Name, StringFormat='Turn off all lights in {0}'}"
+                                        Style="{StaticResource LightingActionButton}"
+                                        Margin="3,0,0,0" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <TextBlock x:Name="LightingActionFeedback"
+                           Text="{Binding LightingActionStatus}"
+                           AutomationProperties.LiveSetting="Polite"
+                           Foreground="{StaticResource AccentTextBrush}"
+                           FontSize="13"
+                           TextWrapping="Wrap"
+                           MinHeight="17"
+                           Margin="1,3,0,0" />
+            </StackPanel>
+
+            <Border Grid.Row="3"
+                    Margin="0,10,0,5"
+                    Padding="12,0,12,9"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="76" />
+                        <ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Room" Style="{StaticResource SectionLabel}" />
+                    <TextBlock Grid.Column="1" Text="Lights" Style="{StaticResource SectionLabel}" />
+                    <TextBlock Grid.Column="2" Text="Occupancy" Style="{StaticResource SectionLabel}" />
+                </Grid>
+            </Border>
+
+            <ListBox x:Name="RoomList"
+                     Grid.Row="4"
+                     ItemsSource="{Binding Rooms}"
+                     SelectedItem="{Binding SelectedRoom, Mode=TwoWay}"
+                     IsSynchronizedWithCurrentItem="False"
+                     AutomationProperties.Name="Rooms"
+                     Style="{StaticResource PlainList}"
+                     ItemContainerStyle="{StaticResource RoomSelectionItem}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="76" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                <TextBlock Text="{Binding Floor.Name}"
+                                           FontSize="12"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           Margin="0,3,0,0"
+                                           Visibility="{Binding DataContext.IsSearching, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource BooleanToVisibility}}" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource LightStatusBadge}" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding LightingStatus}" FontSize="12" FontWeight="SemiBold" />
+                            </Border>
+                            <TextBlock Grid.Column="2"
+                                       Text="{Binding OccupancyStatus}"
+                                       Visibility="{Binding IsBookable, Converter={StaticResource BooleanToVisibility}}"
+                                       FontSize="13"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel Grid.Row="4" Margin="12,17,0,0" IsHitTestVisible="False">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Rooms.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="No rooms found" FontWeight="SemiBold" />
+                <TextBlock Text="Try another room name, type, or number."
+                           Foreground="{StaticResource MutedTextBrush}"
+                           TextWrapping="Wrap"
+                           Margin="0,4,0,0" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Column="2"
+                Background="{StaticResource DetailBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1,0,0,0">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ContentControl x:Name="RoomDetails"
+                                Content="{Binding SelectedRoom}"
+                                HorizontalContentAlignment="Stretch"
+                                Margin="23,33,23,24">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="25"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,25" />
+
+                                <TextBlock Text="Lighting" Style="{StaticResource SectionLabel}" Margin="0,0,0,9" />
+                                <Border BorderBrush="{StaticResource BorderBrush}"
+                                        BorderThickness="1"
+                                        Background="{StaticResource SurfaceBrush}"
+                                        CornerRadius="9"
+                                        Padding="11,4,5,4">
+                                    <ItemsControl ItemsSource="{Binding Lights}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid MinHeight="45">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                    <ToggleButton Grid.Column="1"
+                                                                  Style="{StaticResource LightSwitch}"
+                                                                  IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                                                  AutomationProperties.Name="{Binding Name}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+
+                                <StackPanel Margin="0,24,0,0"
+                                            Visibility="{Binding IsBookable, Converter={StaticResource BooleanToVisibility}}">
+                                    <TextBlock Text="Occupancy" Style="{StaticResource SectionLabel}" Margin="0,0,0,9" />
+                                    <Border CornerRadius="9"
+                                            Background="{StaticResource SidebarBrush}"
+                                            BorderBrush="{StaticResource BorderBrush}"
+                                            BorderThickness="1"
+                                            Padding="3">
+                                        <ListBox SelectedIndex="{Binding OccupancySelection, Mode=TwoWay}"
+                                                 IsSynchronizedWithCurrentItem="False"
+                                                 AutomationProperties.Name="Occupancy"
+                                                 Style="{StaticResource PlainList}"
+                                                 ItemContainerStyle="{StaticResource SegmentItem}">
+                                            <ListBox.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Rows="1" />
+                                                </ItemsPanelTemplate>
+                                            </ListBox.ItemsPanel>
+                                            <ListBoxItem Content="Available" />
+                                            <ListBoxItem Content="Occupied" />
+                                        </ListBox>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>
